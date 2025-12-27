@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenHub - Học Số Sống Xanh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ... (CSS giữ nguyên như trên) ... */
+    </style>
+</head>
+<body>
+    <!-- ... (HTML phần authentication giữ nguyên) ... -->
+    
+    <!-- Main App Interface -->
+    <div id="appInterface" class="container hidden">
+        <!-- ... (Header giữ nguyên) ... -->
+        
+        <main id="mainContent">
+            <!-- Dashboard Content -->
+            <div id="dashboardContent">
+                <div class="dashboard">
+                    <div>
+                        <div class="welcome-card">
+                            <div class="user-welcome">
+                                <div class="avatar-large" id="currentAvatarLarge">🌱</div>
+                                <div class="user-details">
+                                    <h2 id="dashboardUsername">Người dùng</h2>
+                                    <div class="user-title" id="dashboardTitle">Người học xanh</div>
+                                </div>
+                            </div>
+                            
+                            <div class="green-points-display">
+                                <div>
+                                    <div>ĐIỂM XANH CỦA BẠN</div>
+                                    <div class="points-value" id="totalPoints">0</div>
+                                </div>
+                                <i class="fas fa-leaf" style="font-size: 3rem;"></i>
+                            </div>
+                            
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span>Tiến độ học tập</span>
+                                    <span id="progressPercent">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="fun-fact-container">
+                            <div class="fact-header">
+                                <i class="fas fa-brain"></i>
+                                <h3>🧠 Bạn có biết?</h3>
+                            </div>
+                            <div class="fact-content" id="funFact">
+                                Công nghệ AI có thể giúp tối ưu hóa hệ thống năng lượng, giảm đến 20% lượng khí thải carbon toàn cầu.
+                            </div>
+                        </div>
+                        
+                        <h3 class="section-title mt-20">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Bài học của bạn</span>
+                        </h3>
+                        
+                        <div class="lessons-container" id="lessonsList">
+                            <!-- Lessons will be dynamically inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="badges-container">
+                            <h3 class="section-title">
+                                <i class="fas fa-trophy"></i>
+                                <span>Huy hiệu của bạn</span>
+                            </h3>
+                            <div class="badges-grid" id="badgesGrid">
+                                <!-- Badges will be dynamically inserted here -->
+                            </div>
+                            <p class="text-center mt-20" id="badgeMessage">🌱 Bạn chưa có huy hiệu nào – hãy bắt đầu học để nhận Điểm Xanh đầu tiên!</p>
+                        </div>
+                        
+                        <div class="badges-container mt-20">
+                            <h3 class="section-title">
+                                <i class="fas fa-robot"></i>
+                                <span>Trợ lý Xanh</span>
+                            </h3>
+                            <p>Trò chuyện với Trợ lý Xanh mỗi ngày để nhận thêm Điểm Xanh và giải đáp thắc mắc về bài học!</p>
+                            <button class="btn btn-primary mt-20" id="openChatbotBtn">
+                                <i class="fas fa-comment"></i> Mở Trợ lý Xanh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Learning Content -->
+            <div id="learningContent" class="hidden">
+                <div class="lesson-page" id="lessonPage">
+                    <!-- Lesson content will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <!-- ... (Store, Profile, Chatbot giữ nguyên) ... -->
+        </main>
+    </div>
+
+    <script>
+        // Application State - THÊM TRẠNG THÁI THEORY_READ
+        const appState = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('greenhub_users')) || {},
+            lessons: [
+                {
+                    id: 1,
+                    title: "AI Xanh: Công Nghệ Vì Hành Tinh",
+                    status: "new",
+                    content: `Công nghệ Trí tuệ Nhân tạo (AI) không chỉ là công cụ giải quyết vấn đề phức tạp, mà còn có thể trở thành "AI Xanh" - AI được thiết kế có ý thức về môi trường. Khác với AI truyền thống chỉ chú trọng hiệu suất tính toán, AI Xanh tối ưu hóa năng lượng sử dụng, giảm khí thải carbon và hỗ trợ các Mục tiêu Phát triển Bền vững (SDGs) của Liên Hợp Quốc. Ví dụ, Google sử dụng AI để tối ưu hóa hệ thống làm mát trung tâm dữ liệu, giảm 40% năng lượng tiêu thụ. AI cũng giúp dự báo sản lượng năng lượng tái tạo từ mặt trời và gió, tăng hiệu quả tích hợp vào lưới điện.`,
+                    quiz: [
+                        {
+                            question: "AI Xanh khác với AI truyền thống ở điểm nào?",
+                            options: [
+                                "AI Xanh chỉ tập trung vào hiệu suất tính toán",
+                                "AI Xanh được thiết kế có ý thức về môi trường",
+                                "AI Xanh không sử dụng năng lượng",
+                                "AI Xanh chỉ dành cho nghiên cứu khoa học"
+                            ],
+                            correct: 1,
+                            explanation: "AI Xanh được thiết kế có ý thức về môi trường, tối ưu hóa năng lượng và giảm tác động sinh thái, khác với AI truyền thống chủ yếu tập trung vào hiệu suất."
+                        },
+                        {
+                            question: "Google đã sử dụng AI để giảm bao nhiêu % năng lượng tiêu thụ cho hệ thống làm mát trung tâm dữ liệu?",
+                            options: ["20%", "30%", "40%", "50%"],
+                            correct: 2,
+                            explanation: "Google sử dụng AI để tối ưu hóa hệ thống làm mát trung tâm dữ liệu, giảm 40% năng lượng tiêu thụ."
+                        },
+                        {
+                            question: "AI có thể hỗ trợ các Mục tiêu Phát triển Bền vững (SDGs) bằng cách nào?",
+                            options: [
+                                "Chỉ bằng cách giảm chi phí",
+                                "Bằng cách tối ưu hóa năng lượng và giảm khí thải",
+                                "Chỉ trong lĩnh vực y tế",
+                                "Không thể hỗ trợ SDGs"
+                            ],
+                            correct: 1,
+                            explanation: "AI hỗ trợ SDGs bằng cách tối ưu hóa năng lượng, giảm khí thải, dự báo năng lượng tái tạo và nhiều ứng dụng môi trường khác."
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Nông Nghiệp Thông Minh: Cánh Đồng Số",
+                    status: "new",
+                    content: `Nông nghiệp thông minh kết hợp IoT (Internet of Things), cảm biến và phân tích dữ liệu để tối ưu hóa sản xuất nông nghiệp. Cảm biến đất đo độ ẩm, dinh dưỡng; drone giám sát sức khỏe cây trồng; AI phân tích dữ liệu dự báo sâu bệnh. Ứng dụng này giúp tiết kiệm đến 30% lượng nước tưới tiêu, giảm 20% phân bón hóa học, tăng 15% năng suất. Tại Việt Nam, nhiều mô hình nông nghiệp thông minh đang được triển khai, như hệ thống tưới tiêu tự động dựa trên dữ liệu thời tiết, hay ứng dụng di động cảnh báo dịch bệnh cho cây trồng.`,
+                    quiz: [
+                        {
+                            question: "Nông nghiệp thông minh có thể tiết kiệm bao nhiêu % lượng nước tưới tiêu?",
+                            options: ["10%", "20%", "30%", "40%"],
+                            correct: 2,
+                            explanation: "Nông nghiệp thông minh giúp tiết kiệm đến 30% lượng nước tưới tiêu nhờ hệ thống cảm biến và tưới tiêu chính xác."
+                        },
+                        {
+                            question: "Công nghệ nào KHÔNG phải là thành phần của nông nghiệp thông minh?",
+                            options: ["Cảm biến IoT", "Drone giám sát", "AI phân tích", "Máy tính bảng thông thường"],
+                            correct: 3,
+                            explanation: "Nông nghiệp thông minh sử dụng IoT, drone và AI, không chỉ đơn thuần là máy tính bảng thông thường."
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Thành Phố Thông Minh Và Bền Vững",
+                    status: "new",
+                    content: `Thành phố thông minh sử dụng công nghệ số để quản lý tài nguyên hiệu quả, giảm ô nhiễm và nâng cao chất lượng sống. Hệ thống đèn đường thông minh tự điều chỉnh độ sáng theo lưu lượng người, tiết kiệm 60% điện năng. Hệ thống giao thông thông minh giảm ùn tắc và khí thải. Ứng dụng di động giúp công dân báo cáo vấn đề môi trường, tìm điểm tái chế rác thải. Singapore là hình mẫu thành phố thông minh với hệ thống quản lý nước, năng lượng và giao thông tối ưu, đạt chỉ số phát triển bền vững cao.`,
+                    quiz: [
+                        {
+                            question: "Đèn đường thông minh có thể tiết kiệm bao nhiêu % điện năng?",
+                            options: ["30%", "40%", "50%", "60%"],
+                            correct: 3,
+                            explanation: "Hệ thống đèn đường thông minh tự điều chỉnh độ sáng có thể tiết kiệm đến 60% điện năng."
+                        },
+                        {
+                            question: "Thành phố nào là hình mẫu về thành phố thông minh?",
+                            options: ["Hà Nội", "Singapore", "Tokyo", "New York"],
+                            correct: 1,
+                            explanation: "Singapore là hình mẫu thành phố thông minh với hệ thống quản lý tài nguyên tối ưu."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Kinh Tế Tuần Hoàn Và Công Nghệ Số",
+                    status: "new",
+                    content: `Kinh tế tuần hoàn là mô hình sản xuất và tiêu dùng giảm thiểu rác thải thông qua tái sử dụng, sửa chữa và tái chế. Công nghệ số thúc đẩy kinh tế tuần hoàn bằng nền tảng chia sẻ đồ đạc, ứng dụng kết nối người cho - nhận đồ cũ, blockchain truy xuất nguồn gốc vật liệu tái chế. Ứng dụng "Freecycle" kết nối người cho đồ miễn phí, giảm rác thải. Tại Việt Nam, các ứng dụng như "MobiRecycle" khuyến khích phân loại và tái chế rác thải điện tử, mang lại lợi ích môi trường và kinh tế.`,
+                    quiz: [
+                        {
+                            question: "Kinh tế tuần hoàn tập trung vào điều gì?",
+                            options: [
+                                "Sản xuất nhiều hàng hóa hơn",
+                                "Giảm thiểu rác thải thông qua tái sử dụng, sửa chữa",
+                                "Chỉ sử dụng sản phẩm mới",
+                                "Xuất khẩu rác thải"
+                            ],
+                            correct: 1,
+                            explanation: "Kinh tế tuần hoàn tập trung giảm thiểu rác thải thông qua tái sử dụng, sửa chữa và tái chế."
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Sáng Tạo Nội Dung Số Về Môi Trường",
+                    status: "new",
+                    content: `Thanh thiếu niên có thể sử dụng công cụ số để sáng tạo nội dung tuyên truyền bảo vệ môi trường. Video ngắn trên TikTok, infographic trên Canva, podcast về sống xanh - tất cả đều có sức lan tỏa mạnh mẽ. Công nghệ AR (Thực tế tăng cường) giúp hình ảnh hóa tác động của biến đổi khí hậu. Trí tuệ nhân tạo sinh (AI generative) hỗ trợ viết kịch bản, tạo hình ảnh minh họa. Một video "Thử thách dọn rác" có thể thu hút hàng triệu người tham gia, chứng tỏ sức mạnh của sáng tạo số trong giáo dục môi trường.`,
+                    quiz: [
+                        {
+                            question: "Công cụ nào sau đây KHÔNG phải để sáng tạo nội dung số về môi trường?",
+                            options: ["TikTok video", "Infographic trên Canva", "Podcast", "Máy tính để bàn cũ"],
+                            correct: 3,
+                            explanation: "Máy tính để bàn cũ không phải là công cụ sáng tạo nội dung số, mà là phần cứng."
+                        }
+                    ]
+                }
+            ],
+            avatars: [
+                { id: 1, name: "Lá Non", icon: "🌱", price: 0, owned: true },
+                { id: 2, name: "Giọt Nước", icon: "💧", price: 50, owned: false },
+                { id: 3, name: "Cây Xanh", icon: "🌿", price: 100, owned: false },
+                { id: 4, name: "Mặt Trời", icon: "☀️", price: 150, owned: false },
+                { id: 5, name: "Trái Đất", icon: "🌍", price: 200, owned: false },
+                { id: 6, name: "Năng Lượng", icon: "⚡", price: 250, owned: false },
+                { id: 7, name: "Tái Chế", icon: "♻️", price: 300, owned: false },
+                { id: 8, name: "Rừng Nhiệt Đới", icon: "🌳", price: 400, owned: false }
+            ],
+            badges: [
+                { id: 1, name: "Lá Non", pointsRequired: 50, icon: "🌱", description: "Người học xanh", unlocked: false },
+                { id: 2, name: "Mầm Xanh", pointsRequired: 150, icon: "🌿", description: "Công dân xanh", unlocked: false },
+                { id: 3, name: "Cây Xanh", pointsRequired: 300, icon: "🌳", description: "Chiến binh xanh", unlocked: false },
+                { id: 4, name: "Trái Đất", pointsRequired: 500, icon: "🌍", description: "Sứ giả xanh", unlocked: false }
+            ],
+            funFacts: [
+                "Công nghệ AI có thể giúp tối ưu hóa hệ thống năng lượng, giảm đến 20% lượng khí thải carbon toàn cầu.",
+                "Hệ thống đèn đường thông minh tự điều chỉnh độ sáng có thể tiết kiệm đến 60% điện năng tiêu thụ.",
+                "Nông nghiệp thông minh ứng dụng IoT có thể giúp tiết kiệm 30% lượng nước tưới tiêu.",
+                "Kinh tế tuần hoàn kết hợp với công nghệ số có thể giảm 45% rác thải ra môi trường.",
+                "Các thành phố thông minh có thể giảm ùn tắc giao thông đến 25% nhờ hệ thống điều khiển thông minh.",
+                "Ứng dụng tái chế thông minh đã giúp tăng tỷ lệ tái chế rác thải nhựa lên 35% tại nhiều quốc gia."
+            ],
+            currentPage: 'dashboard',
+            currentLesson: null,
+            quizAnswers: [],
+            chatbotDailyBonus: false
+        };
+
+        // ... (DOM Elements giữ nguyên) ...
+
+        // Initialize the application
+        function initApp() {
+            // Check if user is already logged in
+            const loggedInUser = localStorage.getItem('greenhub_currentUser');
+            if (loggedInUser) {
+                appState.currentUser = JSON.parse(loggedInUser);
+                showAppInterface();
+                updateUI();
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Display a random fun fact
+            displayRandomFunFact();
+        }
+
+        // ... (Các hàm setupEventListeners, handleLogin, handleRegister giữ nguyên) ...
+
+        // Display lessons list
+        function displayLessonsList() {
+            lessonsList.innerHTML = '';
+            
+            appState.lessons.forEach(lesson => {
+                const status = getLessonStatus(lesson.id);
+                const statusClass = `status-${status.replace(' ', '-')}`;
+                const hasReadTheory = appState.currentUser.theoryRead && appState.currentUser.theoryRead.includes(lesson.id);
+                const isCompleted = appState.currentUser.completedLessons && appState.currentUser.completedLessons.includes(lesson.id);
+                
+                const lessonCard = document.createElement('div');
+                lessonCard.className = 'lesson-card';
+                lessonCard.innerHTML = `
+                    <div class="lesson-header">
+                        <h3>Bài ${lesson.id}: ${lesson.title}</h3>
+                        <div class="lesson-status ${statusClass}">${status === 'new' ? 'Mới' : status === 'in progress' ? 'Đang học' : 'Đã hoàn thành'}</div>
+                    </div>
+                    <div class="lesson-content">
+                        <p>${lesson.content.substring(0, 120)}...</p>
+                    </div>
+                    <div class="lesson-actions">
+                        ${isCompleted 
+                            ? `<button class="btn-lesson btn-review" onclick="reviewLesson(${lesson.id})">Xem lại</button>`
+                            : status === 'in progress' && !hasReadTheory
+                            ? `<button class="btn-lesson btn-start" onclick="continueLesson(${lesson.id})">Tiếp tục học</button>`
+                            : status === 'in progress' && hasReadTheory
+                            ? `<button class="btn-lesson btn-start" onclick="takeQuiz(${lesson.id})">Làm Quiz</button>`
+                            : `<button class="btn-lesson btn-start" onclick="startLesson(${lesson.id})">Bắt đầu học</button>`
+                        }
+                    </div>
+                `;
+                
+                lessonsList.appendChild(lessonCard);
+            });
+        }
+
+        // Get lesson status for current user
+        function getLessonStatus(lessonId) {
+            if (!appState.currentUser) return 'new';
+            
+            if (appState.currentUser.completedLessons && appState.currentUser.completedLessons.includes(lessonId)) {
+                return 'completed';
+            } else if (appState.currentUser.currentLesson === lessonId) {
+                return 'in progress';
+            } else {
+                return 'new';
+            }
+        }
+
+        // Start a lesson - CHỈ HIỆN LÝ THUYẾT
+        function startLesson(lessonId) {
+            const lesson = appState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            appState.currentLesson = lesson;
+            appState.quizAnswers = [];
+            
+            // Mark as in progress if not already
+            if (!appState.currentUser.currentLesson) {
+                appState.currentUser.currentLesson = lessonId;
+                saveUserData();
+            }
+            
+            displayTheoryContent();
+            switchPage('learning');
+        }
+
+        // Continue a lesson that's in progress
+        function continueLesson(lessonId) {
+            const lesson = appState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            appState.currentLesson = lesson;
+            
+            // Check if user has read theory
+            const hasReadTheory = appState.currentUser.theoryRead && appState.currentUser.theoryRead.includes(lessonId);
+            
+            if (hasReadTheory) {
+                takeQuiz(lessonId);
+            } else {
+                displayTheoryContent();
+                switchPage('learning');
+            }
+        }
+
+        // Display theory content - BẮT BUỘC ĐỌC LÝ THUYẾT
+        function displayTheoryContent() {
+            if (!appState.currentLesson) return;
+            
+            const lesson = appState.currentLesson;
+            const isCompleted = appState.currentUser.completedLessons && appState.currentUser.completedLessons.includes(lesson.id);
+            const hasReadTheory = appState.currentUser.theoryRead && appState.currentUser.theoryRead.includes(lesson.id);
+            
+            // Create a scrollable content area to ensure user reads
+            lessonPage.innerHTML = `
+                <h1 class="lesson-title">Bài ${lesson.id}: ${lesson.title}</h1>
+                
+                <div class="progress-container mb-20">
+                    <div class="progress-label">
+                        <span>Tiến độ bài học</span>
+                        <span>Bước 1/2: Đọc lý thuyết</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 50%"></div>
+                    </div>
+                </div>
+                
+                <div class="lesson-text" id="theoryContent" style="height: 300px; overflow-y: auto; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px;">
+                    <p>${lesson.content}</p>
+                </div>
+                
+                <div class="points-earned" style="display: ${hasReadTheory ? 'block' : 'none'}" id="theoryPointsEarned">
+                    <i class="fas fa-leaf"></i> Bạn đã nhận được <strong>10 Điểm Xanh</strong> cho việc đọc lý thuyết
+                </div>
+                
+                <div id="theoryControls">
+                    ${!hasReadTheory ? `
+                        <button class="btn btn-primary" onclick="markTheoryAsRead()" id="markAsReadBtn">
+                            Tôi đã đọc xong lý thuyết
+                        </button>
+                        <p class="text-center mt-10" style="color: var(--text-light); font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> Vui lòng đọc toàn bộ nội dung trên trước khi nhấn nút này
+                        </p>
+                    ` : `
+                        <div class="result-actions">
+                            <button class="btn-lesson" onclick="displayTheoryContent()">Xem lại lý thuyết</button>
+                            <button class="btn-lesson btn-start" onclick="takeQuiz(${lesson.id})">Làm Quiz kiểm tra</button>
+                        </div>
+                    `}
+                </div>
+            `;
+            
+            // Add scroll detection to ensure user reads
+            if (!hasReadTheory) {
+                setTimeout(() => {
+                    setupScrollDetection();
+                }, 500);
+            }
+        }
+
+        // Set up scroll detection for theory content
+        function setupScrollDetection() {
+            const theoryContent = document.getElementById('theoryContent');
+            const markAsReadBtn = document.getElementById('markAsReadBtn');
+            
+            if (!theoryContent || !markAsReadBtn) return;
+            
+            // Initially disable the button
+            markAsReadBtn.disabled = true;
+            markAsReadBtn.style.opacity = '0.6';
+            markAsReadBtn.innerHTML = '<i class="fas fa-hourglass-half"></i> Vui lòng cuộn xuống hết bài';
+            
+            let scrollCheckInterval = setInterval(() => {
+                // Check if user has scrolled to bottom (with 50px tolerance)
+                const isAtBottom = theoryContent.scrollHeight - theoryContent.scrollTop <= theoryContent.clientHeight + 50;
+                
+                if (isAtBottom) {
+                    markAsReadBtn.disabled = false;
+                    markAsReadBtn.style.opacity = '1';
+                    markAsReadBtn.innerHTML = '<i class="fas fa-check-circle"></i> Tôi đã đọc xong lý thuyết';
+                    clearInterval(scrollCheckInterval);
+                    
+                    // Also enable on scroll event
+                    theoryContent.onscroll = null;
+                }
+            }, 500);
+            
+            // Also check on scroll event
+            theoryContent.onscroll = function() {
+                const isAtBottom = theoryContent.scrollHeight - theoryContent.scrollTop <= theoryContent.clientHeight + 50;
+                
+                if (isAtBottom) {
+                    markAsReadBtn.disabled = false;
+                    markAsReadBtn.style.opacity = '1';
+                    markAsReadBtn.innerHTML = '<i class="fas fa-check-circle"></i> Tôi đã đọc xong lý thuyết';
+                    clearInterval(scrollCheckInterval);
+                    theoryContent.onscroll = null;
+                }
+            };
+            
+            // Set a timeout to enable button anyway after 2 minutes (for accessibility)
+            setTimeout(() => {
+                if (markAsReadBtn.disabled) {
+                    markAsReadBtn.disabled = false;
+                    markAsReadBtn.style.opacity = '1';
+                    markAsReadBtn.innerHTML = '<i class="fas fa-check-circle"></i> Tôi đã đọc xong lý thuyết';
+                    clearInterval(scrollCheckInterval);
+                    theoryContent.onscroll = null;
+                }
+            }, 120000); // 2 minutes
+        }
+
+        // Mark theory as read and award points
+        function markTheoryAsRead() {
+            if (!appState.currentLesson) return;
+            
+            const lessonId = appState.currentLesson.id;
+            
+            // Check if already got points for theory
+            if (!appState.currentUser.theoryRead || !appState.currentUser.theoryRead.includes(lessonId)) {
+                // Add points for completing theory
+                appState.currentUser.points += 10;
+                
+                // Mark theory as read
+                if (!appState.currentUser.theoryRead) {
+                    appState.currentUser.theoryRead = [];
+                }
+                appState.currentUser.theoryRead.push(lessonId);
+                
+                // Update UI and save
+                updateUI();
+                saveUserData();
+                
+                // Show success message
+                document.getElementById('theoryPointsEarned').style.display = 'block';
+                document.getElementById('theoryControls').innerHTML = `
+                    <div class="result-actions">
+                        <button class="btn-lesson" onclick="displayTheoryContent()">Xem lại lý thuyết</button>
+                        <button class="btn-lesson btn-start" onclick="takeQuiz(${lessonId})">Làm Quiz kiểm tra</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Start quiz for a lesson
+        function takeQuiz(lessonId) {
+            const lesson = appState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            appState.currentLesson = lesson;
+            appState.quizAnswers = [];
+            
+            displayQuizContent();
+            switchPage('learning');
+        }
+
+        // Display quiz content
+        function displayQuizContent() {
+            if (!appState.currentLesson) return;
+            
+            const lesson = appState.currentLesson;
+            const isCompleted = appState.currentUser.completedLessons && appState.currentUser.completedLessons.includes(lesson.id);
+            
+            lessonPage.innerHTML = `
+                <h1 class="lesson-title">Bài ${lesson.id}: ${lesson.title} - Kiểm tra kiến thức</h1>
+                
+                <div class="progress-container mb-20">
+                    <div class="progress-label">
+                        <span>Tiến độ bài học</span>
+                        <span>Bước 2/2: Làm Quiz</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="quiz-container" id="quizContainer">
+                    <p>Trả lời các câu hỏi sau để kiểm tra hiểu biết của bạn về bài học (${lesson.quiz.length} câu):</p>
+                    
+                    ${isCompleted ? `
+                        <div class="points-earned">
+                            Bạn đã hoàn thành quiz này. Điểm số: ${appState.currentUser.lessonScores ? appState.currentUser.lessonScores[lesson.id] || 0 : 0}/100
+                        </div>
+                    ` : ''}
+                    
+                    <div id="quizQuestions">
+                        ${!isCompleted ? lesson.quiz.map((q, qIndex) => `
+                            <div class="quiz-question">
+                                <h4>Câu ${qIndex + 1}: ${q.question}</h4>
+                                <div class="quiz-options">
+                                    ${q.options.map((option, oIndex) => `
+                                        <div class="quiz-option" onclick="selectQuizAnswer(${qIndex}, ${oIndex})" id="option_${qIndex}_${oIndex}">
+                                            ${String.fromCharCode(65 + oIndex)}. ${option}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('') : ''}
+                    </div>
+                    
+                    ${!isCompleted ? `
+                        <div class="result-actions">
+                            <button class="btn btn-primary" onclick="submitQuiz()" id="submitQuizBtn">
+                                Nộp bài kiểm tra
+                            </button>
+                            <button class="btn-lesson" onclick="displayTheoryContent()">
+                                <i class="fas fa-book"></i> Xem lại lý thuyết
+                            </button>
+                        </div>
+                        <p class="text-center mt-10" style="color: var(--text-light); font-size: 0.9rem;">
+                            <i class="fas fa-star"></i> Điểm Quiz: <50%: +5 điểm | 50-70%: +10 điểm | 70-90%: +20 điểm | 100%: +30 điểm
+                        </p>
+                    ` : `
+                        <div class="result-actions">
+                            <button class="btn-lesson btn-start" onclick="retakeQuiz(${lesson.id})">Làm lại quiz</button>
+                            <button class="btn-lesson" onclick="switchPage('dashboard')">Về trang chủ</button>
+                        </div>
+                    `}
+                </div>
+            `;
+            
+            // If already completed, show results
+            if (isCompleted) {
+                displayQuizResults();
+            }
+        }
+
+        // Retake quiz
+        function retakeQuiz(lessonId) {
+            const lesson = appState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            appState.currentLesson = lesson;
+            appState.quizAnswers = [];
+            
+            // Remove from completed lessons to allow retake
+            const index = appState.currentUser.completedLessons.indexOf(lessonId);
+            if (index > -1) {
+                appState.currentUser.completedLessons.splice(index, 1);
+            }
+            
+            // Remove score
+            if (appState.currentUser.lessonScores) {
+                delete appState.currentUser.lessonScores[lessonId];
+            }
+            
+            saveUserData();
+            displayQuizContent();
+        }
+
+        // Select quiz answer
+        function selectQuizAnswer(questionIndex, optionIndex) {
+            // Clear previous selection for this question
+            const options = document.querySelectorAll(`[id^="option_${questionIndex}_"]`);
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+                opt.innerHTML = opt.innerHTML.replace(' ✅', '');
+            });
+            
+            // Select new option
+            const selectedOption = document.getElementById(`option_${questionIndex}_${optionIndex}`);
+            selectedOption.classList.add('selected');
+            selectedOption.innerHTML += ' ✅';
+            
+            // Store answer
+            appState.quizAnswers[questionIndex] = optionIndex;
+        }
+
+        // Submit quiz - CẢI THIỆN TÍNH ĐIỂM
+        function submitQuiz() {
+            if (!appState.currentLesson) return;
+            
+            const lesson = appState.currentLesson;
+            const totalQuestions = lesson.quiz.length;
+            
+            // Check if all questions answered
+            const answeredQuestions = appState.quizAnswers.filter(answer => answer !== undefined).length;
+            if (answeredQuestions < totalQuestions) {
+                alert(`Vui lòng trả lời tất cả ${totalQuestions} câu hỏi trước khi nộp bài! (Bạn mới trả lời ${answeredQuestions}/${totalQuestions} câu)`);
+                return;
+            }
+            
+            // Calculate score
+            let correctAnswers = 0;
+            lesson.quiz.forEach((question, index) => {
+                if (appState.quizAnswers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+            
+            const score = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            // Calculate points based on score - THEO ĐÚNG YÊU CẦU
+            let pointsEarned = 0;
+            if (score < 50) {
+                pointsEarned = 5;
+            } else if (score >= 50 && score < 70) {
+                pointsEarned = 10;
+            } else if (score >= 70 && score < 90) {
+                pointsEarned = 20;
+            } else if (score >= 90) {
+                pointsEarned = 30;
+            }
+            
+            // Add points to user
+            appState.currentUser.points += pointsEarned;
+            
+            // Mark lesson as completed if not already
+            if (!appState.currentUser.completedLessons.includes(lesson.id)) {
+                appState.currentUser.completedLessons.push(lesson.id);
+                appState.currentUser.currentLesson = null;
+                
+                // Store quiz score
+                if (!appState.currentUser.lessonScores) {
+                    appState.currentUser.lessonScores = {};
+                }
+                appState.currentUser.lessonScores[lesson.id] = score;
+            }
+            
+            // Save user data
+            saveUserData();
+            
+            // Display results
+            displayQuizResults(score, pointsEarned, correctAnswers, totalQuestions);
+            
+            // Update UI
+            updateUI();
+        }
+
+        // Display quiz results - CẢI THIỆN HIỂN THỊ
+        function displayQuizResults(score = null, pointsEarned = 0, correctAnswers = 0, totalQuestions = 0) {
+            const lesson = appState.currentLesson;
+            const isCompleted = appState.currentUser.completedLessons.includes(lesson.id);
+            
+            // If no score provided, get from user data
+            if (!score && isCompleted && appState.currentUser.lessonScores) {
+                score = appState.currentUser.lessonScores[lesson.id] || 0;
+                // Calculate correct answers based on score
+                correctAnswers = Math.round((score / 100) * lesson.quiz.length);
+                totalQuestions = lesson.quiz.length;
+            }
+            
+            // Determine result emoji and message
+            let resultEmoji = "🎯";
+            let resultMessage = "";
+            let resultColor = "";
+            
+            if (score < 50) {
+                resultEmoji = "🌱";
+                resultMessage = "Cần cố gắng thêm!";
+                resultColor = "var(--text-light)";
+            } else if (score < 70) {
+                resultEmoji = "👍";
+                resultMessage = "Khá tốt!";
+                resultColor = "var(--secondary-blue)";
+            } else if (score < 90) {
+                resultEmoji = "⭐";
+                resultMessage = "Xuất sắc!";
+                resultColor = "var(--primary-green)";
+            } else {
+                resultEmoji = "🏆";
+                resultMessage = "Hoàn hảo!";
+                resultColor = "gold";
+            }
+            
+            let resultsHTML = `
+                <div class="quiz-result">
+                    <div class="result-header">
+                        <h3>Kết quả bài kiểm tra ${resultEmoji}</h3>
+                        <div class="score-display" style="color: ${resultColor}">${score}%</div>
+                    </div>
+                    
+                    <div style="text-align: center; font-size: 1.2rem; color: ${resultColor}; margin-bottom: 15px;">
+                        ${resultMessage}
+                    </div>
+                    
+                    ${pointsEarned > 0 ? `
+                        <div class="points-earned">
+                            <i class="fas fa-leaf"></i> Bạn đã nhận được <strong>${pointsEarned} Điểm Xanh</strong> cho bài quiz này!
+                        </div>
+                    ` : ''}
+                    
+                    <div class="result-details">
+                        <div style="text-align: center; font-size: 1.1rem; margin: 15px 0;">
+                            <strong>${correctAnswers}</strong> / <strong>${totalQuestions}</strong> câu trả lời đúng
+                        </div>
+                        
+                        <div style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <p><i class="fas fa-lightbulb"></i> <strong>Kiến thức bạn vừa học:</strong></p>
+                            <p>${lesson.content.substring(0, 150)}...</p>
+                        </div>
+                    </div>
+            `;
+            
+            // Show question review
+            if (lesson.quiz && lesson.quiz.length > 0) {
+                resultsHTML += `<h4 class="mt-20"><i class="fas fa-list-check"></i> Xem lại chi tiết:</h4>`;
+                
+                lesson.quiz.forEach((question, index) => {
+                    const userAnswer = appState.quizAnswers[index];
+                    const isCorrect = userAnswer === question.correct;
+                    
+                    resultsHTML += `
+                        <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                            <div style="font-size: 1.5rem;">${isCorrect ? '✅' : '❌'}</div>
+                            <div>
+                                <p><strong>Câu ${index + 1}:</strong> ${question.question}</p>
+                                <p><strong>Đáp án của bạn:</strong> ${question.options[userAnswer] || 'Chưa trả lời'}</p>
+                                ${!isCorrect ? `<p><strong>Đáp án đúng:</strong> ${question.options[question.correct]}</p>` : ''}
+                                <p><em><i class="fas fa-info-circle"></i> ${question.explanation}</em></p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Add action buttons
+            resultsHTML += `
+                    <div class="result-actions">
+                        <button class="btn-lesson" onclick="displayTheoryContent()">
+                            <i class="fas fa-book"></i> Xem lại lý thuyết
+                        </button>
+                        <button class="btn-lesson btn-start" onclick="retakeQuiz(${lesson.id})">
+                            <i class="fas fa-redo"></i> Làm lại quiz
+                        </button>
+                        ${lesson.id < appState.lessons.length 
+                            ? `<button class="btn-lesson btn-start" onclick="startLesson(${lesson.id + 1})">
+                                <i class="fas fa-arrow-right"></i> Bài tiếp theo
+                            </button>`
+                            : `<button class="btn-lesson btn-start" onclick="switchPage('dashboard')">
+                                <i class="fas fa-home"></i> Về trang chủ
+                            </button>`
+                        }
+                    </div>
+                </div>
+            `;
+            
+            // Replace quiz container with results
+            const quizContainer = document.getElementById('quizContainer');
+            if (quizContainer) {
+                quizContainer.innerHTML = resultsHTML;
+            }
+        }
+
+        // Review a completed lesson
+        function reviewLesson(lessonId) {
+            const lesson = appState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            appState.currentLesson = lesson;
+            
+            // Show review options
+            lessonPage.innerHTML = `
+                <h1 class="lesson-title">Bài ${lesson.id}: ${lesson.title} - Ôn tập</h1>
+                
+                <div class="result-actions" style="justify-content: center; margin-top: 50px;">
+                    <button class="btn-lesson btn-start" style="padding: 15px 25px; font-size: 1.1rem;" onclick="displayTheoryContent()">
+                        <i class="fas fa-book-open"></i> Xem lại lý thuyết
+                    </button>
+                    <button class="btn-lesson btn-review" style="padding: 15px 25px; font-size: 1.1rem;" onclick="takeQuiz(${lessonId})">
+                        <i class="fas fa-question-circle"></i> Làm lại quiz
+                    </button>
+                </div>
+                
+                ${appState.currentUser.lessonScores && appState.currentUser.lessonScores[lessonId] ? `
+                    <div class="points-earned" style="margin-top: 30px;">
+                        <i class="fas fa-chart-line"></i> Điểm số lần trước: <strong>${appState.currentUser.lessonScores[lessonId]}%</strong>
+                    </div>
+                ` : ''}
+            `;
+            
+            switchPage('learning');
+        }
+
+        // ... (Các hàm updateUI, updateBadgesDisplay, saveUserData, etc. giữ nguyên) ...
+
+        // Initialize the application when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
